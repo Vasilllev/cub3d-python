@@ -18,6 +18,7 @@ class Renderer:
     def __init__(self, scene: Scene, width: int = 960, height: int = 600) -> None:
         if width < 1 or height < 1:
             raise CubError("размер кадра должен быть положительным")
+        self.minimap = False
         self.scene = scene
         self.width = width
         self.height = height
@@ -64,7 +65,51 @@ class Renderer:
             image.paste(pixels, (x, start))
         if self.sprite is not None:
             self.draw_sprites(image, depths, self.sprite)
+        if self.minimap:
+            self.draw_minimap(image)
         return image
+
+    def draw_minimap(self, image: Image.Image) -> None:
+        s = self.scene
+        scale = min(
+            12.0, self.width * 0.28 / (s.width + 2), self.height * 0.30 / (s.height + 2)
+        )
+        ox = oy = max(3, round(scale * 1.7))
+        draw = ImageDraw.Draw(image)
+        pad = max(2, round(scale * 0.6))
+        draw.rectangle(
+            (ox - pad, oy - pad, ox + s.width * scale + pad, oy + s.height * scale + pad),
+            fill=(28, 38, 39),
+            outline=(189, 159, 102),
+        )
+        colors = {
+            "1": (108, 127, 121),
+            "0": (44, 55, 55),
+            "D": (229, 161, 74),
+            "d": (123, 97, 62),
+        }
+        for y, row in enumerate(s.grid):
+            for x, tile in enumerate(row):
+                if tile in colors:
+                    draw.rectangle(
+                        (
+                            ox + x * scale,
+                            oy + y * scale,
+                            ox + (x + 1) * scale,
+                            oy + (y + 1) * scale,
+                        ),
+                        fill=colors[tile],
+                    )
+        p = s.player
+        px, py = ox + p.x * scale, oy + p.y * scale
+        for edge in (-1.0, 1.0):
+            dx, dy = ray_direction(p, edge)
+            extent = min(3.0, cast_ray(s, p, dx, dy).distance) * scale
+            draw.line((px, py, px + dx * extent, py + dy * extent), fill=(249, 215, 146))
+        radius = max(1.0, scale * 0.27)
+        draw.ellipse(
+            (px - radius, py - radius, px + radius, py + radius), fill=(255, 225, 164)
+        )
 
     def draw_sprites(
         self, image: Image.Image, depths: list[float], sprite: Image.Image
@@ -106,6 +151,8 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         if key in keys:
             return
         keys.add(key)
+        if key == "m":
+            renderer.minimap = not renderer.minimap
         if key == "e":
             toggle_door(scene)
 
