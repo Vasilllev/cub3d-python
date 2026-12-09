@@ -2,6 +2,7 @@
 
 import sys
 
+from cub3d.graphics import run
 from cub3d.model import CubError
 from cub3d.parser import parse_scene
 
@@ -12,7 +13,7 @@ def main(args: list[str]) -> int:
         return 2
     try:
         scene = parse_scene(args[0])
-        print(f"{scene.width} × {scene.height}")
+        run(scene)
     except (CubError, OSError) as exc:
         print(f"Error\n{exc}", file=sys.stderr)
         return 1
