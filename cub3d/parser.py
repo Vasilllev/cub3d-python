@@ -1,9 +1,8 @@
 """Read the header and validate the padded map before creating a scene."""
 
 from pathlib import Path
-import re
 
-from .model import Color, DIRECTIONS, Player, Scene, SceneFormatError
+from .model import DIRECTIONS, Color, Player, Scene, SceneFormatError
 
 WALLS = {"NO", "SO", "WE", "EA"}
 REQUIRED = WALLS | {"F", "C"}
@@ -11,14 +10,12 @@ REQUIRED = WALLS | {"F", "C"}
 
 def parse_color(value: str) -> Color:
     fields = [part.strip() for part in value.split(",")]
-    if len(fields) != 3 or any(
-        not re.fullmatch(r"[0-9]{1,3}", s.lstrip("0") or "0")
-        or not s.isascii()
-        or not s.isdecimal()
-        for s in fields
-    ):
+    if len(fields) != 3 or any(not s.isascii() or not s.isdecimal() for s in fields):
         raise SceneFormatError("цвет должен содержать три целых числа 0–255")
-    r, g, b = (int(s.lstrip("0") or "0") for s in fields)
+    digits = [s.lstrip("0") or "0" for s in fields]
+    if any(len(s) > 3 for s in digits):
+        raise SceneFormatError("компонент цвета вне диапазона 0–255")
+    r, g, b = map(int, digits)
     if max(r, g, b) > 255:
         raise SceneFormatError("компонент цвета вне диапазона 0–255")
     return r, g, b

@@ -1,6 +1,7 @@
 """Run a cub3D scene."""
 
 import sys
+
 from cub3d.model import CubError
 from cub3d.parser import parse_scene
 
