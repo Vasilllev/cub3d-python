@@ -1,5 +1,7 @@
 """Display adapter. Only this module imports Tk and Pillow."""
 
+from __future__ import annotations
+
 import tkinter as tk
 from time import perf_counter, sleep
 
