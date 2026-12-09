@@ -39,6 +39,7 @@ class Scene:
     floor: Color
     ceiling: Color
     player: Player
+    sprites: tuple[tuple[float, float], ...] = ()
 
     @property
     def width(self) -> int:
