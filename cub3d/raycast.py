@@ -29,7 +29,9 @@ def wall_facing(side: int, ray_x: float, ray_y: float) -> str:
     return "SO" if ray_y > 0 else "NO"
 
 
-def cast_ray(scene: Scene, player: Player, ray_x: float, ray_y: float) -> Hit:
+def cast_ray(
+    scene: Scene, player: Player, ray_x: float, ray_y: float, *, include_open: bool = False
+) -> Hit:
     if not (isfinite(ray_x) and isfinite(ray_y)) or (ray_x == 0 and ray_y == 0):
         raise CubError("направление луча должно быть конечным и ненулевым")
     x, y = floor(player.x), floor(player.y)
@@ -52,7 +54,7 @@ def cast_ray(scene: Scene, player: Player, ray_x: float, ray_y: float) -> Hit:
             side = 1
         if not (0 <= x < w and 0 <= y < h) or grid[y][x] == " ":
             raise CubError("луч вышел за пределы замкнутой карты")
-        if grid[y][x] == "1":
+        if grid[y][x] in "1D" or (include_open and grid[y][x] == "d"):
             along = player.y + dist * ray_y if side == 0 else player.x + dist * ray_x
             return Hit(
                 dist, side, wall_facing(side, ray_x, ray_y), along - floor(along), x, y

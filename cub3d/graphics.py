@@ -7,6 +7,7 @@ from time import perf_counter, sleep
 
 from PIL import Image, ImageDraw, ImageTk
 
+from .doors import toggle_door
 from .model import CubError, Scene
 from .movement import TURN_SPEED, move, rotate
 from .raycast import camera_x, cast_ray, ray_direction, texture_x, wall_height
@@ -42,7 +43,8 @@ class Renderer:
             hit = cast_ray(s, s.player, rx, ry)
             height = wall_height(self.height, hit.distance)
             top = (self.height - height) // 2
-            strips = self.strips[hit.facing]
+            material = "DO" if s.grid[hit.cell_y][hit.cell_x] == "D" else hit.facing
+            strips = self.strips[material]
             strip = strips[texture_x(hit, len(strips))]
             start, end = max(0, top), min(self.height, top + height)
             visible = (
@@ -67,7 +69,12 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
     keys: set[str] = set()
 
     def press(event: tk.Event[tk.Misc]) -> None:
-        keys.add(event.keysym.lower())
+        key = event.keysym.lower()
+        if key in keys:
+            return
+        keys.add(key)
+        if key == "e":
+            toggle_door(scene)
 
     def release(event: tk.Event[tk.Misc]) -> None:
         keys.discard(event.keysym.lower())
