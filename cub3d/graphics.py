@@ -116,3 +116,39 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         raise CubError(f"ошибка окна: {exc}") from exc
     finally:
         root.destroy()
+
+
+def benchmark(
+    scene: Scene, width: int, height: int, frames: int, window: bool
+) -> tuple[float, float]:
+    """Rotate through one full turn, measuring render and total presentation time."""
+    from math import tau
+
+    renderer = Renderer(scene, width, height)
+    root = tk.Tk() if window else None
+    photo: ImageTk.PhotoImage | None = None
+    try:
+        if root is not None:
+            root.title("cub3D · benchmark")
+            photo = ImageTk.PhotoImage(Image.new("RGB", (width, height)), master=root)
+            tk.Label(root, image=photo, borderwidth=0).pack()
+            root.update()
+        for _ in range(12):
+            image = renderer.render()
+            if photo is not None and root is not None:
+                photo.paste(image)
+                root.update()
+        render_time = 0.0
+        start = perf_counter()
+        for _ in range(frames):
+            rotate(scene.player, tau / frames)
+            before = perf_counter()
+            image = renderer.render()
+            render_time += perf_counter() - before
+            if photo is not None and root is not None:
+                photo.paste(image)
+                root.update()
+        return 1000 * render_time / frames, 1000 * (perf_counter() - start) / frames
+    finally:
+        if root is not None:
+            root.destroy()
