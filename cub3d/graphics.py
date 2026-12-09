@@ -8,6 +8,7 @@ from time import perf_counter, sleep
 from PIL import Image, ImageDraw, ImageTk
 
 from .model import CubError, Scene
+from .movement import TURN_SPEED, move, rotate
 from .raycast import camera_x, cast_ray, ray_direction, wall_height
 
 
@@ -45,6 +46,17 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         raise CubError(f"не удалось открыть окно: {exc}") from exc
     running = True
 
+    keys: set[str] = set()
+
+    def press(event: tk.Event[tk.Misc]) -> None:
+        keys.add(event.keysym.lower())
+
+    def release(event: tk.Event[tk.Misc]) -> None:
+        keys.discard(event.keysym.lower())
+
+    def clear_keys(event: tk.Event[tk.Misc]) -> None:
+        keys.clear()
+
     def stop(event: tk.Event[tk.Misc] | None = None) -> None:
         nonlocal running
         running = False
@@ -56,14 +68,25 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         canvas = tk.Label(root, image=photo, borderwidth=0, highlightthickness=0)
         canvas.pack()
         root.protocol("WM_DELETE_WINDOW", stop)
+        root.bind("<KeyPress>", press)
+        root.bind("<KeyRelease>", release)
+        root.bind("<FocusOut>", clear_keys)
         root.bind("<Escape>", stop)
+        canvas.focus_set()
         last_title = perf_counter()
+        previous = last_title
         frames = 0
         while running:
             frame_start = perf_counter()
             root.update()
             if not running:
                 break
+            dt = min(frame_start - previous, 0.1)
+            previous = frame_start
+            turn = ("right" in keys) - ("left" in keys)
+            if turn:
+                rotate(scene.player, turn * TURN_SPEED * dt)
+            move(scene, ("w" in keys) - ("s" in keys), ("d" in keys) - ("a" in keys), dt)
             photo.paste(renderer.render())
             frames += 1
             if (elapsed := frame_start - last_title) >= 0.5:
