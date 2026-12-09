@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageTk
 
 from .model import CubError, Scene
 from .movement import TURN_SPEED, move, rotate
-from .raycast import camera_x, cast_ray, ray_direction, wall_height
+from .raycast import camera_x, cast_ray, ray_direction, texture_x, wall_height
 
 
 class Renderer:
@@ -19,6 +19,17 @@ class Renderer:
         self.scene = scene
         self.width = width
         self.height = height
+        self.strips: dict[str, list[Image.Image]] = {}
+        for face, path in scene.textures.items():
+            try:
+                with Image.open(path, formats=["PNG"]) as source:
+                    texture = source.convert("RGB")
+                self.strips[face] = [
+                    texture.crop((x, 0, x + 1, texture.height))
+                    for x in range(texture.width)
+                ]
+            except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                raise CubError(f"не удалось прочитать PNG {path}: {exc}") from exc
         self.columns = [camera_x(x, width) for x in range(width)]
 
     def render(self) -> Image.Image:
@@ -31,10 +42,17 @@ class Renderer:
             hit = cast_ray(s, s.player, rx, ry)
             height = wall_height(self.height, hit.distance)
             top = (self.height - height) // 2
-            color = (85, 104, 101) if hit.side == 0 else (145, 157, 150)
-            draw.line(
-                (x, max(0, top), x, min(self.height - 1, top + height - 1)), fill=color
+            strips = self.strips[hit.facing]
+            strip = strips[texture_x(hit, len(strips))]
+            start, end = max(0, top), min(self.height, top + height)
+            visible = (
+                0.0,
+                (start - top) * strip.height / height,
+                1.0,
+                (end - top) * strip.height / height,
             )
+            pixels = strip.resize((1, end - start), Image.Resampling.NEAREST, box=visible)
+            image.paste(pixels, (x, start))
         return image
 
 
