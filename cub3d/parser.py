@@ -31,7 +31,9 @@ def texture_path(value: str, folder: Path) -> Path:
     raise SceneFormatError(f"текстура не найдена: {value}")
 
 
-def parse_grid(lines: list[str], first: int) -> tuple[tuple[str, ...], Player]:
+def parse_grid(
+    lines: list[str], first: int, elements: set[str]
+) -> tuple[tuple[str, ...], Player]:
     while lines and not lines[-1].strip(" "):
         lines.pop()
     if not lines:
@@ -50,14 +52,16 @@ def parse_grid(lines: list[str], first: int) -> tuple[tuple[str, ...], Player]:
                     raise SceneFormatError(f"{where}: игрок задан повторно")
                 player = Player.at(x, y, tile)
                 row[x] = "0"
-            elif tile not in "01 ":
+            elif tile == "D" and "DO" not in elements:
+                raise SceneFormatError(f"{where}: дверь D требует элемента DO")
+            elif tile not in "01D ":
                 raise SceneFormatError(f"{where}: недопустимый символ {tile!r} в карте")
         rows.append("".join(row))
     if player is None:
         raise SceneFormatError("карта не содержит игрока")
     for y, row_text in enumerate(rows):
         for x, tile in enumerate(row_text):
-            if tile != "0":
+            if tile not in "0D":
                 continue
             if (
                 x == 0
@@ -87,9 +91,9 @@ def parse_scene(filename: str | Path) -> Scene:
         if not line.strip():
             continue
         key, _, value = line.strip().partition(" ")
-        if key not in REQUIRED:
+        if key not in REQUIRED | {"DO"}:
             if REQUIRED <= seen:
-                grid, player = parse_grid(lines[number - 1 :], number)
+                grid, player = parse_grid(lines[number - 1 :], number, seen)
                 return Scene(grid, textures, colors["F"], colors["C"], player)
             missing = ", ".join(sorted(REQUIRED - seen))
             raise SceneFormatError(
@@ -99,7 +103,7 @@ def parse_scene(filename: str | Path) -> Scene:
             raise SceneFormatError(f"строка {number}: повторный элемент {key}")
         seen.add(key)
         try:
-            if key in WALLS:
+            if key in WALLS or key == "DO":
                 textures[key] = texture_path(value.strip(), path.parent)
             else:
                 colors[key] = parse_color(value)

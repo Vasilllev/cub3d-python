@@ -54,4 +54,4 @@ class Scene:
         return " "
 
     def blocking(self, x: int, y: int) -> bool:
-        return self.tile(x, y) != "0"
+        return self.tile(x, y) not in {"0", "d"}
