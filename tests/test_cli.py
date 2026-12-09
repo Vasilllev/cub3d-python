@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+from cub3d.model import SceneFormatError
+from cub3d.parser import parse_scene
+
 
 @pytest.mark.parametrize(
     ("args", "status", "prefix"),
@@ -16,7 +19,7 @@ import pytest
 )
 def test_command_line(args: list[str], status: int, prefix: bytes) -> None:
     run = subprocess.run(
-        [sys.executable, "main.py", *args], capture_output=True, timeout=10
+        [sys.executable, "main.py", *args], check=False, capture_output=True, timeout=10
     )
     assert run.returncode == status
     stderr = run.stderr.replace(b"\r\n", b"\n")
@@ -25,8 +28,5 @@ def test_command_line(args: list[str], status: int, prefix: bytes) -> None:
 
 def test_bad_files_are_exercised() -> None:
     for path in Path("maps/bad").glob("*.cub"):
-        from cub3d.model import SceneFormatError
-        from cub3d.parser import parse_scene
-
         with pytest.raises(SceneFormatError):
             parse_scene(path)
