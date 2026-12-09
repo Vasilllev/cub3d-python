@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import tkinter as tk
 from time import perf_counter, sleep
 
@@ -173,8 +174,14 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
             canvas.grab_release()
             canvas.configure(cursor="")
 
+    def key_name(event: tk.Event[tk.Misc]) -> str:
+        # Windows virtual-key codes preserve WASD and action keys on a Russian layout.
+        if sys.platform == "win32" and event.keycode in (65, 68, 69, 70, 77, 83, 87):
+            return chr(event.keycode).lower()
+        return event.keysym.lower()
+
     def press(event: tk.Event[tk.Misc]) -> None:
-        key = event.keysym.lower()
+        key = key_name(event)
         if key == "tab":
             release_mouse()
         if key in keys:
@@ -188,7 +195,7 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
             toggle_door(scene)
 
     def release(event: tk.Event[tk.Misc]) -> None:
-        keys.discard(event.keysym.lower())
+        keys.discard(key_name(event))
 
     def clear_keys(event: tk.Event[tk.Misc]) -> None:
         keys.clear()
