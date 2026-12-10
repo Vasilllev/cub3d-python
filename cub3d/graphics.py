@@ -18,6 +18,8 @@ class Renderer:
     def __init__(self, scene: Scene, width: int = 960, height: int = 600) -> None:
         if width < 1 or height < 1:
             raise CubError("размер кадра должен быть положительным")
+        self.shading = False
+        self.shades: dict[tuple[str, int, int], Image.Image] = {}
         self.minimap = False
         self.scene = scene
         self.width = width
@@ -53,7 +55,16 @@ class Renderer:
             top = (self.height - height) // 2
             material = "DO" if s.grid[hit.cell_y][hit.cell_x] == "D" else hit.facing
             strips = self.strips[material]
-            strip = strips[texture_x(hit, len(strips))]
+            column = texture_x(hit, len(strips))
+            strip = strips[column]
+            if self.shading:
+                light = (0.86 if hit.side == 1 else 1.0) / (1 + 0.12 * hit.distance)
+                level = round(31 * light)
+                key = (material, column, level)
+                if key not in self.shades:
+                    table = [i * level // 31 for i in range(256)]
+                    self.shades[key] = strip.point(table * 3)
+                strip = self.shades[key]
             start, end = max(0, top), min(self.height, top + height)
             visible = (
                 0.0,
@@ -151,6 +162,8 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         if key in keys:
             return
         keys.add(key)
+        if key == "f":
+            renderer.shading = not renderer.shading
         if key == "m":
             renderer.minimap = not renderer.minimap
         if key == "e":
