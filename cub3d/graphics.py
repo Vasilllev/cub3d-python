@@ -156,9 +156,27 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
     running = True
 
     keys: set[str] = set()
+    captured = False
+
+    def capture(event: tk.Event[tk.Misc]) -> None:
+        nonlocal captured
+        canvas.focus_set()
+        canvas.grab_set()
+        canvas.configure(cursor="none")
+        canvas.event_generate("<Motion>", warp=True, x=width // 2, y=height // 2)
+        captured = True
+
+    def release_mouse() -> None:
+        nonlocal captured
+        if captured:
+            captured = False
+            canvas.grab_release()
+            canvas.configure(cursor="")
 
     def press(event: tk.Event[tk.Misc]) -> None:
         key = event.keysym.lower()
+        if key == "tab":
+            release_mouse()
         if key in keys:
             return
         keys.add(key)
@@ -174,6 +192,7 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
 
     def clear_keys(event: tk.Event[tk.Misc]) -> None:
         keys.clear()
+        release_mouse()
 
     def stop(event: tk.Event[tk.Misc] | None = None) -> None:
         nonlocal running
@@ -185,6 +204,7 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
         photo = ImageTk.PhotoImage(Image.new("RGB", (width, height)), master=root)
         canvas = tk.Label(root, image=photo, borderwidth=0, highlightthickness=0)
         canvas.pack()
+        canvas.bind("<Button-1>", capture)
         root.protocol("WM_DELETE_WINDOW", stop)
         root.bind("<KeyPress>", press)
         root.bind("<KeyRelease>", release)
@@ -201,6 +221,14 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
                 break
             dt = min(frame_start - previous, 0.1)
             previous = frame_start
+            if captured:
+                dx = canvas.winfo_pointerx() - canvas.winfo_rootx() - width // 2
+                dy = canvas.winfo_pointery() - canvas.winfo_rooty() - height // 2
+                if dx or dy:
+                    rotate(scene.player, dx * 0.003)
+                    canvas.event_generate(
+                        "<Motion>", warp=True, x=width // 2, y=height // 2
+                    )
             turn = ("right" in keys) - ("left" in keys)
             if turn:
                 rotate(scene.player, turn * TURN_SPEED * dt)
