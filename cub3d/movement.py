@@ -1,5 +1,3 @@
-"""Frame-rate independent movement in cells and radians."""
-
 from math import atan2, ceil, cos, floor, hypot, sin
 
 from .model import CAMERA_SCALE, Player, Scene

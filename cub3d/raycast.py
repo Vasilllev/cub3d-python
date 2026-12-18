@@ -1,5 +1,3 @@
-"""Camera rays and grid traversal. Y increases towards the south."""
-
 from math import floor, inf, isfinite
 from typing import NamedTuple
 

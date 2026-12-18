@@ -1,5 +1,3 @@
-"""Read the header and validate the padded map before creating a scene."""
-
 from pathlib import Path
 
 from .model import DIRECTIONS, Color, Player, Scene, SceneFormatError
