@@ -17,7 +17,6 @@ def test_wall_extent_and_background() -> None:
         Player.at(1, 2, "E"),
     )
     image = Renderer(s, 80, 70).render()
-    # East wall at x=5, depth 3.5: 70 / 3.5 = 20 pixels.
     assert image.getpixel((40, 24)) == s.ceiling
     assert image.getpixel((40, 25)) != s.ceiling
     assert image.getpixel((40, 44)) != s.floor
@@ -42,7 +41,6 @@ def test_close_wall_uses_middle_rows() -> None:
     s.player = Player.at(1, 1, "N")
     r = Renderer(s, 8, 64)
     img = r.render()
-    # Full wall height 128, top -32. First visible texel is row 16.
     strip = r.strips["NO"][32]
     assert img.getpixel((4, 0)) == strip.getpixel((0, 16))
     assert img.getpixel((4, 63)) == strip.getpixel((0, 47))

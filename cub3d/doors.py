@@ -1,5 +1,3 @@
-"""Operate the nearest visible door within arm's reach."""
-
 from .model import Scene
 from .movement import RADIUS
 from .raycast import cast_ray

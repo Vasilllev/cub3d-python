@@ -1,5 +1,3 @@
-"""Run a cub3D scene."""
-
 import sys
 
 from cub3d.graphics import run

@@ -1,5 +1,3 @@
-"""Geometry and data shared by the parser, renderer and controls."""
-
 from dataclasses import dataclass
 from math import radians, tan
 from pathlib import Path
@@ -10,11 +8,11 @@ DIRECTIONS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 
 
 class CubError(Exception):
-    """Expected scene or engine error."""
+    pass
 
 
 class SceneFormatError(CubError):
-    """Invalid .cub document."""
+    pass
 
 
 @dataclass(slots=True)

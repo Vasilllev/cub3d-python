@@ -1,5 +1,3 @@
-"""Display adapter. Only this module imports Tk and Pillow."""
-
 from __future__ import annotations
 
 import sys
@@ -175,7 +173,6 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
             canvas.configure(cursor="")
 
     def key_name(event: tk.Event[tk.Misc]) -> str:
-        # Windows virtual-key codes preserve WASD and action keys on a Russian layout.
         if sys.platform == "win32" and event.keycode in (65, 68, 69, 70, 77, 83, 87):
             return chr(event.keycode).lower()
         return event.keysym.lower()
@@ -256,7 +253,6 @@ def run(scene: Scene, width: int = 960, height: int = 600) -> None:
 def benchmark(
     scene: Scene, width: int, height: int, frames: int, window: bool
 ) -> tuple[float, float]:
-    """Rotate through one full turn, measuring render and total presentation time."""
     from math import tau
 
     renderer = Renderer(scene, width, height)

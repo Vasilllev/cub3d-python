@@ -1,5 +1,3 @@
-"""Project sprite centres into camera space and sort them by depth."""
-
 from typing import NamedTuple
 
 from .model import Scene

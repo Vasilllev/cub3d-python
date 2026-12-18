@@ -1,5 +1,3 @@
-"""Measure a full turn with the same renderer as the game."""
-
 import argparse
 
 from cub3d.graphics import benchmark
@@ -7,7 +5,9 @@ from cub3d.parser import parse_scene
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Measure a full turn with the same renderer as the game."
+    )
     parser.add_argument("scene")
     parser.add_argument("--frames", type=int, default=240)
     parser.add_argument("--window", action="store_true")
